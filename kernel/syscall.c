@@ -159,20 +159,69 @@ static char *syscall_names[] = {
   [SYS_sync]   = "sync",
   [SYS_trace]  = "trace",
 };
+// Argument types of each system call: i = int, p = pointer.
+static char *syscall_args[] = {
+  [SYS_fork]   = "",
+  [SYS_exit]   = "i",
+  [SYS_wait]   = "p",
+  [SYS_pipe]   = "p",
+  [SYS_read]   = "ipi",
+  [SYS_kill]   = "i",
+  [SYS_exec]   = "pp",
+  [SYS_fstat]  = "ip",
+  [SYS_chdir]  = "p",
+  [SYS_dup]    = "i",
+  [SYS_getpid] = "",
+  [SYS_sbrk]   = "ii",
+  [SYS_pause]  = "i",
+  [SYS_uptime] = "",
+  [SYS_open]   = "pi",
+  [SYS_write]  = "ipi",
+  [SYS_mknod]  = "pii",
+  [SYS_unlink] = "p",
+  [SYS_link]   = "pp",
+  [SYS_mkdir]  = "p",
+  [SYS_close]  = "i",
+  [SYS_sync]   = "",
+  [SYS_trace]  = "i",
+};
+
+// Print one trace line, e.g. 3: syscall read(3, 0x1010, 1023) -> 1023
+static void
+print_trace(struct proc *p, int num, uint64 args[])
+{
+  char *types = syscall_args[num];
+
+  printk("%d: syscall %s(", p->pid, syscall_names[num]);
+  for (int i = 0; types[i]; i++) {
+    if (i > 0)
+      printk(", ");
+    if (types[i] == 'p')
+      printk("0x%lx", args[i]);
+    else
+      printk("%d", (int)args[i]);
+  }
+  printk(") -> %d\n", (int)p->trapframe->a0);
+}
 void
 syscall(void)
 {
   int num;
+  uint64 args[3];
   struct proc *p = myproc();
 
   num = p->trapframe->a7;
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    // Save the arguments now: the return value will overwrite a0.
+    for (int i = 0; i < 3; i++)
+      args[i] = argraw(i);
+
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
     p->trapframe->a0 = syscalls[num]();
-      if (p->tracemask & (1 << num))
-      printk("%d: syscall %s -> %d\n", p->pid, syscall_names[num],
-             (int)p->trapframe->a0);
+
+    if (p->tracemask & (1 << num))
+      print_trace(p, num, args);
   } else {
     printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
     p->trapframe->a0 = -1;
