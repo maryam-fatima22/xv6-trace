@@ -135,6 +135,7 @@ static uint64 (*syscalls[])(void) = {
   // clang-format on
 };
 static char *syscall_names[] = {
+  // clang-format off
   [SYS_fork]   = "fork",
   [SYS_exit]   = "exit",
   [SYS_wait]   = "wait",
@@ -158,9 +159,11 @@ static char *syscall_names[] = {
   [SYS_close]  = "close",
   [SYS_sync]   = "sync",
   [SYS_trace]  = "trace",
+  // clang-format on
 };
 // Argument types of each system call: i = int, p = pointer.
 static char *syscall_args[] = {
+  // clang-format off
   [SYS_fork]   = "",
   [SYS_exit]   = "i",
   [SYS_wait]   = "p",
@@ -184,6 +187,7 @@ static char *syscall_args[] = {
   [SYS_close]  = "i",
   [SYS_sync]   = "",
   [SYS_trace]  = "i",
+  // clang-format on
 };
 
 // Print one trace line, e.g. 3: syscall read(3, 0x1010, 1023) -> 1023
